@@ -1,16 +1,17 @@
 // ==UserScript==
 // @name         Paragon Case Capture — Team
 // @namespace    http://tampermonkey.net/
-// @version      1.0
+// @version      1.1
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Paragon-Case-Capture-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Paragon-Case-Capture-Team.user.js
-// @description  Captures a Paragon case after you send a reply, so the team can hand it to an AI to parse. Copy for AI or download JSON. Everything stays in this browser until you copy or download it.
+// @description  Captures a Paragon case after you send a reply, so the team can hand it to an AI to parse. Each carrier message and employee response is recorded separately, in order, so reopens show the full back-and-forth. Copy for AI or download JSON. Everything stays in this browser until you copy or download it.
 // @author       J.T. Powers
 // @match        https://paragon-na.amazon.com/hz/view-case?caseId=*
 // @grant        none
 // ==/UserScript==
 
     /*UPDATES:
+    12/01/2026: v1.1 (reopen tracking): each carrier message and employee response in the thread is now recorded separately, in order, so a reopened case shows the full back-and-forth instead of only the original issue.
     12/01/2026: NEW (v1.0): captures a case after you send a reply - case ID, queue, every labeled field, the carrier's message, the full thread and the reply you sent - and stores it in this browser only. Copy for AI puts an AI-ready text block on the clipboard, or download the JSON. A Capture button grabs the current case on demand, and Export All downloads every capture.
     */
 
@@ -108,6 +109,58 @@
         return '';
     }
 
+    // ---- Reopen tracking (v1.1) ----
+    // Split the flat thread text into one entry per message, in order,
+    // so a reopened case shows the full back-and-forth: each carrier
+    // message (including reopens) and each employee response. The thread
+    // is a flat email-style dump, oldest first (your reply is the last
+    // entry), so messages are split at "From:" header lines - the marker
+    // the carrier extractor already relies on. Text before the first
+    // "From:" is the original intake, the carrier's first message. If
+    // no "From:" is found at all, the whole thread becomes one carrier
+    // entry, and the raw full thread below still carries everything, so
+    // a format change degrades to the old behaviour instead of losing
+    // data. Each message is capped at 2000 chars and the list at the
+    // most recent 50. The sender text is kept on every entry so the AI
+    // can judge a message even if the carrier/employee call is wrong.
+    function parseThreadMessages(threadText) {
+        var text = (threadText || '').replace(/\r\n/g, '\n');
+        var out = [];
+        function cleanBody(s) {
+            var t = String(s || '');
+            t = t.replace(/^(From|Sent|To|Subject|Date|Cc|Bcc):[^\n]*\n?/gim, '');
+            t = t.replace(/\[Company Name:[^\]]*\]/gi, '');
+            t = t.replace(/View translation/gi, '');
+            t = t.replace(/Attachments:[^\n]*/gi, '');
+            t = t.replace(/\n{3,}/g, '\n\n').trim();
+            return t.slice(0, 2000);
+        }
+        function classify(sender) {
+            var s = String(sender || '').toLowerCase();
+            if (s.indexOf('amazon.com') !== -1 || s.indexOf('amazon relay') !== -1) { return 'employee'; }
+            if (/\b(transfer|transferred|assigned|reopened|resolved|closed)\b/i.test(s)) { return 'system'; }
+            return 'carrier';
+        }
+        var blocks = text.split(/\n(?=From:)/i);
+        blocks.forEach(function(block, i) {
+            var b = block.trim();
+            if (!b) { return; }
+            if (i === 0 && !/^From:/i.test(b)) {
+                var first = extractCarrierMessage(b);
+                var body = first || cleanBody(b);
+                if (body) { out.push({ from: 'carrier', sender: '', text: body }); }
+                return;
+            }
+            var nl = b.indexOf('\n');
+            var head = nl === -1 ? b : b.slice(0, nl);
+            var sender = head.replace(/^From:\s*/i, '').trim();
+            var msgBody = cleanBody(nl === -1 ? '' : b.slice(nl + 1));
+            if (!msgBody) { return; }
+            out.push({ from: classify(sender), sender: sender.slice(0, 120), text: msgBody });
+        });
+        return out.slice(-50);
+    }
+
     function findKatButton(label) {
         var el = document.querySelector('kat-button[label="' + label + '"] button');
         if (el) { return el; }
@@ -130,6 +183,7 @@
             queue: readQueueValue() || '',
             fields: readLabeledFields(),
             carrierMessage: extractCarrierMessage(thread),
+            messages: parseThreadMessages(thread),
             thread: thread.slice(0, 12000),
             replySent: (replyText || '').trim()
         };
@@ -146,6 +200,18 @@
         lines.push('');
         lines.push('--- Carrier message ---');
         lines.push(c.carrierMessage || '(not found - see full thread below)');
+        lines.push('');
+        lines.push('--- Conversation (each message, in order) ---');
+        var msgs = c.messages || [];
+        if (msgs.length === 0) {
+            lines.push('(no separate messages parsed - see full thread below)');
+        } else {
+            msgs.forEach(function(m, i) {
+                var who = m.from === 'employee' ? 'Employee' : m.from === 'system' ? 'System' : 'Carrier';
+                var tag = m.sender ? who + ' (' + m.sender + ')' : who;
+                lines.push('[' + (i + 1) + '] ' + tag + ': ' + m.text);
+            });
+        }
         lines.push('');
         lines.push('--- Reply sent ---');
         lines.push(c.replySent || '(not captured)');
