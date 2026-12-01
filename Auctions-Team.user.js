@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses RFA Auctions Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.2
+// @version      2.4
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @description  Automatically inserts responses for Relay Auctions Support issues
@@ -11,6 +11,8 @@
 // ==/UserScript==
 
     /*UPDATES:
+    12/01/2026: Transfer buttons are now violet instead of teal, so the TRANSFERS row is clearly distinct from the AUCTIONS row (v2.4).
+    12/01/2026: Transfer buttons now sit in their own TRANSFERS group below the AUCTIONS buttons, in the same teal as the Support and Tech transfer groups (v2.3).
     11/28/2026: Transfer buttons (v2.2): 11 new buttons, one per destination queue, each inserting the transfer reply and running the transfer automatically after Send, plus the prepared Payment Support message (no button yet - not transferrable).
     11/26/2026: New 'Outside of Scope' button (v1.9): sends the out-of-scope escalation reply.
     11/25/2026: Switch tray self-heals + gap above switches (v1.7, per J.T.): the v1.6 in-flow fix did not land because the tray in each bar is created by the OTHER two scripts, and its style was only set at creation - so an older script could leave an absolute tray behind. The in-flow style is now re-asserted on every 1-second tick, clearing any absolute positioning, so mixed-version installs heal within a second. Plus a 10px gap above the tray and the Back button, so the switches sit visibly clear of the bottom row. All three updates must be installed and the page reloaded. Support-Team v2.33 and Tech-Team v3.40 carry the same fix. Personal is untouched. v1.6 is untouched as the fallback.
@@ -34,40 +36,56 @@
 
     // Configuration object
     const config = {
-        buttonConfigs: [
-            { id: 'appIssue', text: 'App Issue' },
-            { id: 'canada', text: 'Canada' },
-            { id: 'deniedBid', text: 'Denied Bid' },
-            { id: 'renewal', text: 'Renewal/Extend' },
-            { id: 'updateAssets', text: 'Update Assets' },
-            { id: 'wrongDriverType', text: 'Wrong Driver Type' },
-            { id: 'cancellations', text: 'Cancellations/Rejections' },
-            { id: 'untendered', text: 'Untendered Contracts' },
-            { id: 'performance', text: 'Performance' },
-            { id: 'payment', text: 'Payment' },
-            { id: 'suspended', text: 'Suspended' },
-            { id: 'cancellationFollowup', text: 'Cancel Follow-up' },
-            { id: 'tenderedFollowup', text: 'Tendered Follow-up' },
-            { id: 'awardedContract', text: 'Awarded Contract' },
-            { id: 'moreinfo', text: 'More Information' },
-            { id: 'inTransit', text: 'In-Transit' },
-            { id: 'contractId', text: 'Contract ID' },
-            { id: 'overlapping', text: 'Overlapping' },
-            { id: 'missingWrongTrailer', text: '(Missing/Wrong) Trailer' },
-            { id: 'cancelledLoads', text: 'Cancelled Loads' },
-            { id: 'loadBoardWip', text: 'Load Board WIP' },
-            { id: 'outsideOfScope', text: 'Outside of Scope' },
-            { id: 'xferTripDisputes', text: 'Transfer to Trip Completion Dispute' },
-            { id: 'xferDriverVerification', text: 'Transfer to Driver Verification' },
-            { id: 'xferAppPortal', text: 'Transfer to App & Web Portal' },
-            { id: 'xferContracts', text: 'Transfer to Contracts' },
-            { id: 'xferInsurance', text: 'Transfer to Insurance' },
-            { id: 'xferAssets', text: 'Transfer to Assets' },
-            { id: 'xferSiteEscalations', text: 'Transfer to Site Escalations' },
-            { id: 'xferDriverAssignment', text: 'Transfer to Driver Assignment' },
-            { id: 'xferSafetyRewards', text: 'Transfer to Safety Rewards' },
-            { id: 'xferSuspensionAppeals', text: 'Transfer to Suspension Appeals' },
-            { id: 'xferAccountVerification', text: 'Transfer to Account Verification' },
+        buttonGroups: [
+            {
+                name: 'AUCTIONS',
+                backgroundColor: '#1a8a8a',
+                hoverColor: '#136b6b',
+                labelColor: '#1a8a8a',
+                buttons: [
+                    { id: 'appIssue', text: 'App Issue' },
+                    { id: 'canada', text: 'Canada' },
+                    { id: 'deniedBid', text: 'Denied Bid' },
+                    { id: 'renewal', text: 'Renewal/Extend' },
+                    { id: 'updateAssets', text: 'Update Assets' },
+                    { id: 'wrongDriverType', text: 'Wrong Driver Type' },
+                    { id: 'cancellations', text: 'Cancellations/Rejections' },
+                    { id: 'untendered', text: 'Untendered Contracts' },
+                    { id: 'performance', text: 'Performance' },
+                    { id: 'payment', text: 'Payment' },
+                    { id: 'suspended', text: 'Suspended' },
+                    { id: 'cancellationFollowup', text: 'Cancel Follow-up' },
+                    { id: 'tenderedFollowup', text: 'Tendered Follow-up' },
+                    { id: 'awardedContract', text: 'Awarded Contract' },
+                    { id: 'moreinfo', text: 'More Information' },
+                    { id: 'inTransit', text: 'In-Transit' },
+                    { id: 'contractId', text: 'Contract ID' },
+                    { id: 'overlapping', text: 'Overlapping' },
+                    { id: 'missingWrongTrailer', text: '(Missing/Wrong) Trailer' },
+                    { id: 'cancelledLoads', text: 'Cancelled Loads' },
+                    { id: 'loadBoardWip', text: 'Load Board WIP' },
+                    { id: 'outsideOfScope', text: 'Outside of Scope' }
+                ]
+            },
+            {
+                name: 'TRANSFERS',
+                backgroundColor: '#6d28d9',
+                hoverColor: '#5b21b6',
+                labelColor: '#6d28d9',
+                buttons: [
+                    { id: 'xferTripDisputes', text: 'Transfer to Trip Completion Dispute' },
+                    { id: 'xferDriverVerification', text: 'Transfer to Driver Verification' },
+                    { id: 'xferAppPortal', text: 'Transfer to App & Web Portal' },
+                    { id: 'xferContracts', text: 'Transfer to Contracts' },
+                    { id: 'xferInsurance', text: 'Transfer to Insurance' },
+                    { id: 'xferAssets', text: 'Transfer to Assets' },
+                    { id: 'xferSiteEscalations', text: 'Transfer to Site Escalations' },
+                    { id: 'xferDriverAssignment', text: 'Transfer to Driver Assignment' },
+                    { id: 'xferSafetyRewards', text: 'Transfer to Safety Rewards' },
+                    { id: 'xferSuspensionAppeals', text: 'Transfer to Suspension Appeals' },
+                    { id: 'xferAccountVerification', text: 'Transfer to Account Verification' }
+                ]
+            }
         ],
         buttonStyle: {
             backgroundColor: '#1a8a8a',
@@ -920,13 +938,17 @@ async function xferRunTransfer(dest) {
 // ==== /TRANSFER-ON-SEND ====
 
     // Create button element with styles
-    const createButton = ({ id, text }) => {
+    const createButton = ({ id, text, backgroundColor, hoverColor }) => {
         const button = document.createElement('button');
         const style = config.buttonStyle;
+        const buttonBg = backgroundColor || style.backgroundColor;
+        const buttonHover = hoverColor || style.hoverColor;
+        button.dataset.bg = buttonBg;
+        button.dataset.hover = buttonHover;
 
         Object.assign(button.style, {
             padding: style.padding,
-            backgroundColor: style.backgroundColor,
+            backgroundColor: buttonBg,
             color: style.textColor,
             border: 'none',
             borderRadius: style.borderRadius,
@@ -938,12 +960,12 @@ async function xferRunTransfer(dest) {
         button.textContent = text;
         button.addEventListener('mouseover', () => {
             if (!button.classList.contains('rfa-active')) {
-                button.style.backgroundColor = style.hoverColor;
+                button.style.backgroundColor = buttonHover;
             }
         });
         button.addEventListener('mouseout', () => {
             if (!button.classList.contains('rfa-active')) {
-                button.style.backgroundColor = style.backgroundColor;
+                button.style.backgroundColor = buttonBg;
             }
         });
         button.addEventListener('click', () => {
@@ -951,14 +973,14 @@ async function xferRunTransfer(dest) {
             document.querySelectorAll('.rfa-btn').forEach(btn => {
                 btn.classList.remove('rfa-active');
                 btn.style.outline = 'none';
-                btn.style.backgroundColor = style.backgroundColor;
+                btn.style.backgroundColor = btn.dataset.bg || style.backgroundColor;
                 btn.style.boxShadow = 'none';
             });
             // Set active state on clicked button
             button.classList.add('rfa-active');
             button.style.outline = '3px solid #ffffff';
-            button.style.boxShadow = '0 0 0 5px #0d5e5e';
-            button.style.backgroundColor = style.hoverColor;
+            button.style.boxShadow = '0 0 0 5px ' + buttonHover;
+            button.style.backgroundColor = buttonHover;
             insertResponse(responses[id]);
             // Transfer-on-Send: arm a transfer for TRANSFERS buttons, drop any armed transfer for other buttons.
             if (id.indexOf('xfer') === 0) {
@@ -1104,20 +1126,26 @@ async function xferRunTransfer(dest) {
             container.appendChild(backBtn);
         }
 
-        // Single group row, same layout as Support/Tech: label + wrapped buttons
-        const groupRow = document.createElement('div');
-        Object.assign(groupRow.style, { display: 'flex', alignItems: 'center', width: '100%', gap: '3px', flexWrap: 'wrap' });
-        const label = document.createElement('div');
-        Object.assign(label.style, { width: '145px', minWidth: '145px', fontSize: '11px', fontWeight: 'bold', color: '#1a8a8a', textAlign: 'right', paddingRight: '8px', flexShrink: '0' });
-        label.textContent = 'AUCTIONS';
-        groupRow.appendChild(label);
-        const buttonsRow = document.createElement('div');
-        Object.assign(buttonsRow.style, { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '3px', flex: '1' });
-        config.buttonConfigs.forEach(buttonConfig => {
-            buttonsRow.appendChild(createButton(buttonConfig));
+        // One labeled row per group, same layout as Support/Tech: label + wrapped buttons
+        config.buttonGroups.forEach(group => {
+            const groupRow = document.createElement('div');
+            Object.assign(groupRow.style, { display: 'flex', alignItems: 'center', width: '100%', gap: '3px', flexWrap: 'wrap' });
+            const label = document.createElement('div');
+            Object.assign(label.style, { width: '145px', minWidth: '145px', fontSize: '11px', fontWeight: 'bold', color: group.labelColor, textAlign: 'right', paddingRight: '8px', flexShrink: '0' });
+            label.textContent = group.name;
+            groupRow.appendChild(label);
+            const buttonsRow = document.createElement('div');
+            Object.assign(buttonsRow.style, { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '3px', flex: '1' });
+            group.buttons.forEach(buttonConfig => {
+                buttonsRow.appendChild(createButton({
+                    ...buttonConfig,
+                    backgroundColor: group.backgroundColor,
+                    hoverColor: group.hoverColor
+                }));
+            });
+            groupRow.appendChild(buttonsRow);
+            container.appendChild(groupRow);
         });
-        groupRow.appendChild(buttonsRow);
-        container.appendChild(groupRow);
 
         document.body.insertBefore(container, document.body.firstChild);
 
