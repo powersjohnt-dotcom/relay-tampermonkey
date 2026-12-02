@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses R4C & RCM Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.53
+// @version      2.54
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @description  Automatically inserts responses for Relay issues
@@ -9,6 +9,7 @@
 // @match        https://paragon-na.amazon.com/hz/view-case?caseId=*
 // ==/UserScript==
     /*UPDATES:
+    12/02/2026: Reply buttons now set the case status themselves (v2.54): a normal reply button marks the case Resolved when clicked, and a transfer button marks it Work-in-Progress - the automatic resolve after the reply locks is gone, so it can no longer overwrite a transfer. A reply typed by hand with no button no longer changes the status.
     12/02/2026: Transfer status fix (v2.53): the Work-in-Progress radio is found by its label text, not its value - the label reads 'Work-in-Progress' with hyphens, so the first build's value lookup never matched and the status never flipped.
     12/02/2026: Transfer buttons now set the case to Work-in-Progress instead of Resolved (v2.53): the status flips when a transfer button is clicked and is set again once the transfer runs, so the receiving queue sees the case as still open. Clicking another button or closing the reply without sending puts it back to Resolved.
     12/01/2026: updated signature (v.2.5)
@@ -1604,8 +1605,8 @@ function xferWaitFor(check, timeoutMs, pollMs) {
 // queue still has work to do. Finds the status radio by its label text,
 // the same way the transfer panel finds the 'Another queue' radio: the
 // label reads "Work-in-Progress" (hyphens), so a value lookup never
-// matched. Sets the status dropdown group to match. Retries like
-// setResolved.
+// matched. Sets the status dropdown group to match. Retries up to
+// 10 times.
 function setCaseStatus(statusValue, attempts) {
     if (attempts <= 0) {
         console.warn('[Transfers] Could not find ' + statusValue + ' status radio after retries');
@@ -1799,6 +1800,9 @@ button.addEventListener('click', () => {
         armTransfer(id);
     } else {
         disarmTransfer('another button clicked');
+        // The button itself marks the case Resolved - no automatic
+        // resolve after the reply locks.
+        setCaseStatus('Resolved', 10);
     }
     if (crossQueueMode) {
         console.log("Override mode - text only, dropdowns untouched: " + text);
@@ -1861,35 +1865,9 @@ button.addEventListener('click', () => {
                 EditSignature();
             }, 2000);
 
-            //Set to resolve
-            function setResolved(attempts) {
-                if (pendingTransfer) {
-                    setCaseStatus('Work-in-Progress', 10);
-                    return;
-                }
-                if (attempts <= 0) {
-                    console.warn("Could not find Resolved button after retries");
-                    return;
-                }
-                var resolveButton = document.querySelector('kat-radiobutton[value="Resolved"] input[type="radio"]');
-                if (resolveButton) {
-                    resolveButton.click();
-                    var caseStatusGroup = document.querySelector('#case-status-dropdown-button-group');
-                    if (caseStatusGroup) {
-                        caseStatusGroup.value = 'Resolved';
-                        caseStatusGroup.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
-                    console.log("RESOLVED - success");
-                } else {
-                    console.log("Resolved button not found, retrying... (" + attempts + " left)");
-                    setTimeout(function() {
-                        setResolved(attempts - 1);
-                    }, 1000);
-                }
-            }
-            setTimeout(function() {
-                setResolved(10);
-            }, 3100);
+            // No automatic resolve here - the reply buttons set the case
+            // status themselves when clicked (Resolved for a normal reply,
+            // Work-in-Progress for a transfer or WIP/SIM).
 
 
             //Open reply

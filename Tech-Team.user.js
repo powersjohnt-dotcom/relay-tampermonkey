@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses MMPM Version 2 - Grouped — Team
 // @namespace    http://tampermonkey.net/
-// @version      3.50
+// @version      3.51
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @description  Automatically inserts responses for Relay issues - grouped and color-coded tech queue buttons
@@ -13,6 +13,7 @@
 (function() {
     'use strict';
     /*UPDATES:
+    12/02/2026: Reply buttons now set the case status themselves (v3.51): a normal reply button marks the case Resolved when clicked, and a transfer button or the WIP/SIM button marks it Work-in-Progress - the automatic resolve after the reply locks is gone, so it can no longer overwrite a transfer. A reply typed by hand with no button no longer changes the status.
     12/02/2026: Transfer status fix (v3.50): the Work-in-Progress radio is found by its label text, not its value - the label reads 'Work-in-Progress' with hyphens, so the first build's value lookup never matched and the status never flipped. Same fix for the WIP/SIM button.
     12/02/2026: Transfer buttons and the WIP/SIM button now set the case to Work-in-Progress instead of Resolved (v3.50): the status flips when one of those buttons is clicked and, for transfers, is set again once the transfer runs, so the receiving queue sees the case as still open. Clicking another button or closing the reply without sending puts it back to Resolved.
     12/02/2026: Added marybixl / MB to the signature login and initials lists (v3.48).
@@ -1094,8 +1095,8 @@ Thanks for continuing to haul with Relay!`,
     // queue still has work to do. Finds the status radio by its label text,
     // the same way the transfer panel finds the 'Another queue' radio: the
     // label reads "Work-in-Progress" (hyphens), so a value lookup never
-    // matched. Sets the status dropdown group to match. Retries like
-    // setResolved.
+    // matched. Sets the status dropdown group to match. Retries up to
+    // 10 times.
     function setCaseStatus(statusValue, attempts) {
         if (attempts <= 0) {
             console.warn('[Transfers] Could not find ' + statusValue + ' status radio after retries');
@@ -1288,6 +1289,9 @@ Thanks for continuing to haul with Relay!`,
                 } else if (holdWorkInProgress) {
                     holdWorkInProgress = false;
                     setCaseStatus('Resolved', 10);
+                } else {
+                    // Ordinary reply button - the button itself marks the case Resolved.
+                    setCaseStatus('Resolved', 10);
                 }
             }
             if (crossQueueMode) {
@@ -1349,18 +1353,9 @@ Thanks for continuing to haul with Relay!`,
                 EditSignature();
             }, 2000);
 
-            //Set to resolve
-            setTimeout(function() {
-                if (pendingTransfer || holdWorkInProgress) {
-                    console.log("RESOLVE skipped - transfer armed or WIP/SIM clicked, setting Work-in-Progress instead");
-                    setCaseStatus('Work-in-Progress', 10);
-                    return;
-                }
-                console.log("RESOLVE");
-                var resolveButton = document.querySelectorAll('[type="radio"]')[9];
-                resolveButton.click();
-                resolveButton.dispatchEvent(new Event("change", {bubbles:true}));
-            }, 2100);
+            // No automatic resolve here - the reply buttons set the case
+            // status themselves when clicked (Resolved for a normal reply,
+            // Work-in-Progress for a transfer or WIP/SIM).
 
             //Open reply
             setTimeout(function(){
