@@ -1343,8 +1343,8 @@ const insertResponse = (response) => {
 };
     //Edit signature
     //                Julian    Dany       Isaiah      Kaesy     Jeremy      Ricky         Kristy      "Rebecca"
-    const loginID = ["sheshuv", "proskeal", "khatania", "chmnnin", "kiranmst", "kanellye", "chroscoe", "teewoma", "joswyatt", "legoodm", "isaispen", "wilsojel", "vkandu", "vaishgch", "tnadas", "jxpowers", "sulkeirh", "klakendr", "booxford" ]
-    const initials = ["-SV", "-AP", "-AK", "-CM", "-KM", "-NK", "-RR","-TEW","-TW", "-LG", "-Zay", "-JW", "VK", "VS", "TD", "JP", "KS", "LR", "BO" ]
+    const loginID = ["sheshuv", "proskeal", "khatania", "chmnnin", "kiranmst", "kanellye", "chroscoe", "teewoma", "joswyatt", "legoodm", "isaispen", "wilsojel", "vkandu", "vaishgch", "tnadas", "jxpowers", "sulkeirh", "klakendr", "marybixl", "booxford" ]
+    const initials = ["-SV", "-AP", "-AK", "-CM", "-KM", "-NK", "-RR","-TEW","-TW", "-LG", "-Zay", "-JW", "VK", "VS", "TD", "JP", "KS", "LR", "MB", "BO" ]
 
     // Winter weather signature (11/17/2026, per J.T.): both notices in every signature - the case data has no reliable US/Canada signal, so each carrier reads their own section. Plain-text signature box, so links sit in parentheses next to the words (email clients make them clickable).
     const winterBlockUS = 'Attention Carriers — With winter weather approaching, preparation for challenging driving conditions is essential. We have several resources on Relay Learning Center, including Winter Weather Driving (https://relay.amazon.com/learning/all-resources?filterCriteria=winter) training, mechanical maintenance trainings found under the "Maintenance Category" (https://relay.amazon.com/learning/home) and The 90-Second Garage series (https://relay.amazon.com/learning/all-resources?filterCriteria=90-second), which has been expanded to include quick tips on vehicle inspections and basic mechanical fixes. Be sure to take advantage of available Deals and Discounts (https://relay.amazon.com/rewards/value-added-service) to maintain a healthy fleet and perform thorough pre-trip and post-trip vehicle inspections. Stay safe this season!';
