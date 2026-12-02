@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses MMPM Version 2 - Grouped — Team
 // @namespace    http://tampermonkey.net/
-// @version      3.49
+// @version      3.50
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @description  Automatically inserts responses for Relay issues - grouped and color-coded tech queue buttons
@@ -13,7 +13,8 @@
 (function() {
     'use strict';
     /*UPDATES:
-    12/02/2026: Transfer buttons and the WIP/SIM button now set the case to Work In Progress instead of Resolved (v3.49): the status flips when one of those buttons is clicked and, for transfers, is set again once the transfer runs, so the receiving queue sees the case as still open. Clicking another button or closing the reply without sending puts it back to Resolved.
+    12/02/2026: Transfer status fix (v3.50): the Work-in-Progress radio is found by its label text, not its value - the label reads 'Work-in-Progress' with hyphens, so the first build's value lookup never matched and the status never flipped. Same fix for the WIP/SIM button.
+    12/02/2026: Transfer buttons and the WIP/SIM button now set the case to Work-in-Progress instead of Resolved (v3.50): the status flips when one of those buttons is clicked and, for transfers, is set again once the transfer runs, so the receiving queue sees the case as still open. Clicking another button or closing the reply without sending puts it back to Resolved.
     12/02/2026: Added marybixl / MB to the signature login and initials lists (v3.48).
     11/26/2026: New 'Outside of Scope' button (v3.45): sends the out-of-scope escalation reply.
     11/26/2026: Responsive bar (v3.43): the button bar now shrinks on smaller screens - below 1600px wide or 850px tall it uses tighter buttons and caps its own height at 45% of the viewport so the case stays visible. It switches back to the full layout automatically on a larger screen, re-checked on every resize and every second.
@@ -1089,18 +1090,19 @@ Thanks for continuing to haul with Relay!`,
         });
     }
     
-    // Transferred cases stay Work In Progress, not Resolved - the receiving
-    // queue still has work to do. Clicks the status radio by its value, the
-    // same way setResolved clicks Resolved, and sets the status dropdown
-    // group to match. Retries like setResolved.
+    // Transferred cases stay Work-in-Progress, not Resolved - the receiving
+    // queue still has work to do. Finds the status radio by its label text,
+    // the same way the transfer panel finds the 'Another queue' radio: the
+    // label reads "Work-in-Progress" (hyphens), so a value lookup never
+    // matched. Sets the status dropdown group to match. Retries like
+    // setResolved.
     function setCaseStatus(statusValue, attempts) {
         if (attempts <= 0) {
             console.warn('[Transfers] Could not find ' + statusValue + ' status radio after retries');
             return;
         }
-        var statusButton = document.querySelector('kat-radiobutton[value="' + statusValue + '"] input[type="radio"]');
-        if (statusButton) {
-            statusButton.click();
+        if (xferFindRadio(statusValue)) {
+            xferClickRadio(statusValue);
             var caseStatusGroup = document.querySelector('#case-status-dropdown-button-group');
             if (caseStatusGroup) {
                 caseStatusGroup.value = statusValue;
@@ -1126,7 +1128,7 @@ Thanks for continuing to haul with Relay!`,
         transferSendClicked = false;
         transferSawReply = false;
         console.log('[Transfers] Armed - transfer to ' + dest.option + ' will run after Send');
-        setCaseStatus('Work In Progress', 10);
+        setCaseStatus('Work-in-Progress', 10);
         xferStartWatch();
     }
     
@@ -1184,7 +1186,7 @@ Thanks for continuing to haul with Relay!`,
             xferRunTransfer(dest).then(function(ok) {
                 if (ok) {
                     console.log('[Transfers] Transfer complete - case is now in ' + dest.option);
-                    setCaseStatus('Work In Progress', 10);
+                    setCaseStatus('Work-in-Progress', 10);
                 } else {
                     console.warn('[Transfers] Transfer did NOT complete - check the Queue value and transfer manually if needed');
                 }
@@ -1282,7 +1284,7 @@ Thanks for continuing to haul with Relay!`,
                 disarmTransfer('another button clicked');
                 if (id === 'acknowledge') {
                     holdWorkInProgress = true;
-                    setCaseStatus('Work In Progress', 10);
+                    setCaseStatus('Work-in-Progress', 10);
                 } else if (holdWorkInProgress) {
                     holdWorkInProgress = false;
                     setCaseStatus('Resolved', 10);
@@ -1350,8 +1352,8 @@ Thanks for continuing to haul with Relay!`,
             //Set to resolve
             setTimeout(function() {
                 if (pendingTransfer || holdWorkInProgress) {
-                    console.log("RESOLVE skipped - transfer armed or WIP/SIM clicked, setting Work In Progress instead");
-                    setCaseStatus('Work In Progress', 10);
+                    console.log("RESOLVE skipped - transfer armed or WIP/SIM clicked, setting Work-in-Progress instead");
+                    setCaseStatus('Work-in-Progress', 10);
                     return;
                 }
                 console.log("RESOLVE");

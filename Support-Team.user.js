@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses R4C & RCM Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.52
+// @version      2.53
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @description  Automatically inserts responses for Relay issues
@@ -9,7 +9,8 @@
 // @match        https://paragon-na.amazon.com/hz/view-case?caseId=*
 // ==/UserScript==
     /*UPDATES:
-    12/02/2026: Transfer buttons now set the case to Work In Progress instead of Resolved (v2.52): the status flips when a transfer button is clicked and is set again once the transfer runs, so the receiving queue sees the case as still open. Clicking another button or closing the reply without sending puts it back to Resolved.
+    12/02/2026: Transfer status fix (v2.53): the Work-in-Progress radio is found by its label text, not its value - the label reads 'Work-in-Progress' with hyphens, so the first build's value lookup never matched and the status never flipped.
+    12/02/2026: Transfer buttons now set the case to Work-in-Progress instead of Resolved (v2.53): the status flips when a transfer button is clicked and is set again once the transfer runs, so the receiving queue sees the case as still open. Clicking another button or closing the reply without sending puts it back to Resolved.
     12/01/2026: updated signature (v.2.5)
     12/02/2026: Version bump to 2.51 (v2.51): version 2.5 compares as older than 2.41, so Tampermonkey offered no update - this restores the update path. Same marybixl / MB signature addition as 2.5.
     11/26/2026: New 'Outside of Scope' button (v2.39): sends the out-of-scope escalation reply.
@@ -1599,18 +1600,19 @@ function xferWaitFor(check, timeoutMs, pollMs) {
     });
 }
 
-// Transferred cases stay Work In Progress, not Resolved - the receiving
-// queue still has work to do. Clicks the status radio by its value, the
-// same way setResolved clicks Resolved, and sets the status dropdown
-// group to match. Retries like setResolved.
+// Transferred cases stay Work-in-Progress, not Resolved - the receiving
+// queue still has work to do. Finds the status radio by its label text,
+// the same way the transfer panel finds the 'Another queue' radio: the
+// label reads "Work-in-Progress" (hyphens), so a value lookup never
+// matched. Sets the status dropdown group to match. Retries like
+// setResolved.
 function setCaseStatus(statusValue, attempts) {
     if (attempts <= 0) {
         console.warn('[Transfers] Could not find ' + statusValue + ' status radio after retries');
         return;
     }
-    var statusButton = document.querySelector('kat-radiobutton[value="' + statusValue + '"] input[type="radio"]');
-    if (statusButton) {
-        statusButton.click();
+    if (xferFindRadio(statusValue)) {
+        xferClickRadio(statusValue);
         var caseStatusGroup = document.querySelector('#case-status-dropdown-button-group');
         if (caseStatusGroup) {
             caseStatusGroup.value = statusValue;
@@ -1635,7 +1637,7 @@ function armTransfer(id) {
     transferSendClicked = false;
     transferSawReply = false;
     console.log('[Transfers] Armed - transfer to ' + dest.option + ' will run after Send');
-    setCaseStatus('Work In Progress', 10);
+    setCaseStatus('Work-in-Progress', 10);
     xferStartWatch();
 }
 
@@ -1693,7 +1695,7 @@ function xferWaitForSendDone(dest) {
         xferRunTransfer(dest).then(function(ok) {
             if (ok) {
                 console.log('[Transfers] Transfer complete - case is now in ' + dest.option);
-                setCaseStatus('Work In Progress', 10);
+                setCaseStatus('Work-in-Progress', 10);
             } else {
                 console.warn('[Transfers] Transfer did NOT complete - check the Queue value and transfer manually if needed');
             }
@@ -1862,7 +1864,7 @@ button.addEventListener('click', () => {
             //Set to resolve
             function setResolved(attempts) {
                 if (pendingTransfer) {
-                    setCaseStatus('Work In Progress', 10);
+                    setCaseStatus('Work-in-Progress', 10);
                     return;
                 }
                 if (attempts <= 0) {
