@@ -7,7 +7,6 @@
 // @description  Automatically inserts responses for Relay Auctions Support issues
 // @author       Sheshu Venugopal
 // @match        https://paragon-na.amazon.com/hz/view-case?caseId=*
-// @grant        none
 // ==/UserScript==
 
     /*UPDATES:
