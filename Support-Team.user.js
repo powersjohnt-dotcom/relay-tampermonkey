@@ -9,6 +9,7 @@
 // @match        https://paragon-na.amazon.com/hz/view-case?caseId=*
 // ==/UserScript==
     /*UPDATES:
+    12/01/2026: updated signature (v.2.5)
     11/26/2026: New 'Outside of Scope' button (v2.39): sends the out-of-scope escalation reply.
     11/26/2026: Responsive bar (v2.37): the button bar now shrinks on smaller screens - below 1600px wide or 850px tall it uses tighter buttons and caps its own height at 45% of the viewport so the case stays visible. It switches back to the full layout automatically on a larger screen, re-checked on every resize and every second.
     11/25/2026: Removed 10 buttons now covered by the transfer buttons: Driver Verification, Contracts, Insurance, Assets, Site Escalation, Driver Assignment Issue, Auction Support, Suspended, Pending Verification and Verification Link (v2.36). Groups re-sorted by button count, so TRANSFERS moves up to second.
