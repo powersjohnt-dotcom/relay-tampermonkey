@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses MMPM Version 2 - Grouped — Team
 // @namespace    http://tampermonkey.net/
-// @version      3.47
+// @version      3.48
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @description  Automatically inserts responses for Relay issues - grouped and color-coded tech queue buttons
@@ -13,6 +13,7 @@
 (function() {
     'use strict';
     /*UPDATES:
+    12/02/2026: Added marybixl / MB to the signature login and initials lists (v3.48).
     11/26/2026: New 'Outside of Scope' button (v3.45): sends the out-of-scope escalation reply.
     11/26/2026: Responsive bar (v3.43): the button bar now shrinks on smaller screens - below 1600px wide or 850px tall it uses tighter buttons and caps its own height at 45% of the viewport so the case stays visible. It switches back to the full layout automatically on a larger screen, re-checked on every resize and every second.
     11/25/2026: Transfer buttons now name their team and give the carrier the steps to reach it directly (v3.41, per J.T.). Trip button renamed 'Transfer to Trip Completion Dispute'.
