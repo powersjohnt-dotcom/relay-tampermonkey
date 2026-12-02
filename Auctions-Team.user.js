@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses RFA Auctions Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.6
+// @version      2.5
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @description  Automatically inserts responses for Relay Auctions Support issues
@@ -11,7 +11,7 @@
 // ==/UserScript==
 
     /*UPDATES:
-    12/01/2026: signature (v2.6).
+    12/01/2026: signature (v2.5).
     12/01/2026: Transfer buttons are now violet instead of teal, so the TRANSFERS row is clearly distinct from the AUCTIONS row (v2.4).
     12/01/2026: Transfer buttons now sit in their own TRANSFERS group below the AUCTIONS buttons, in the same teal as the Support and Tech transfer groups (v2.3).
     11/28/2026: Transfer buttons (v2.2): 11 new buttons, one per destination queue, each inserting the transfer reply and running the transfer automatically after Send, plus the prepared Payment Support message (no button yet - not transferrable).
