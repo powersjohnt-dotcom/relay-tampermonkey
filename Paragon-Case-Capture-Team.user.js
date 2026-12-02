@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Paragon Case Capture — Team
 // @namespace    http://tampermonkey.net/
-// @version      1.1
+// @version      1.2
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Paragon-Case-Capture-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Paragon-Case-Capture-Team.user.js
 // @description  Captures a Paragon case after you send a reply, so the team can hand it to an AI to parse. Each carrier message and employee response is recorded separately, in order, so reopens show the full back-and-forth. Copy for AI or download JSON. Everything stays in this browser until you copy or download it.
@@ -11,6 +11,7 @@
 // ==/UserScript==
 
     /*UPDATES:
+    12/02/2026: v1.2 (starts minimized): the panel now opens collapsed, showing only the header, so it stays out of the way until you expand it with the + button.
     12/01/2026: v1.1 (reopen tracking): each carrier message and employee response in the thread is now recorded separately, in order, so a reopened case shows the full back-and-forth instead of only the original issue.
     12/01/2026: NEW (v1.0): captures a case after you send a reply - case ID, queue, every labeled field, the carrier's message, the full thread and the reply you sent - and stores it in this browser only. Copy for AI puts an AI-ready text block on the clipboard, or download the JSON. A Capture button grabs the current case on demand, and Export All downloads every capture.
     */
@@ -413,6 +414,10 @@
             body.style.display = hidden ? '' : 'none';
             toggle.textContent = hidden ? '–' : '+';
         });
+
+        // Start minimized: header only, expand with the + button.
+        body.style.display = 'none';
+        toggle.textContent = '+';
 
         document.body.appendChild(panel);
         renderList();
