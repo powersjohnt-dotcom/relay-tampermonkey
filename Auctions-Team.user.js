@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses RFA Auctions Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.5
+// @version      2.6
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @description  Automatically inserts responses for Relay Auctions Support issues
@@ -10,6 +10,7 @@
 // ==/UserScript==
 
     /*UPDATES:
+    12/02/2026: Transfer buttons now set the case to Work In Progress instead of Resolved (v2.6): the status flips when a transfer button is clicked and is set again once the transfer runs, so the receiving queue sees the case as still open. Clicking another button or closing the reply without sending puts it back to Resolved.
     12/01/2026: signature (v2.5).
     12/01/2026: Transfer buttons are now violet instead of teal, so the TRANSFERS row is clearly distinct from the AUCTIONS row (v2.4).
     12/01/2026: Transfer buttons now sit in their own TRANSFERS group below the AUCTIONS buttons, in the same teal as the Support and Tech transfer groups (v2.3).
@@ -808,6 +809,32 @@ function xferWaitFor(check, timeoutMs, pollMs) {
     });
 }
 
+// Transferred cases stay Work In Progress, not Resolved - the receiving
+// queue still has work to do. Clicks the status radio by its value, the
+// same way setResolved clicks Resolved, and sets the status dropdown
+// group to match. Retries like setResolved.
+function setCaseStatus(statusValue, attempts) {
+    if (attempts <= 0) {
+        console.warn('[Transfers] Could not find ' + statusValue + ' status radio after retries');
+        return;
+    }
+    var statusButton = document.querySelector('kat-radiobutton[value="' + statusValue + '"] input[type="radio"]');
+    if (statusButton) {
+        statusButton.click();
+        var caseStatusGroup = document.querySelector('#case-status-dropdown-button-group');
+        if (caseStatusGroup) {
+            caseStatusGroup.value = statusValue;
+            caseStatusGroup.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        console.log('[Transfers] Status set to ' + statusValue);
+    } else {
+        console.log('[Transfers] ' + statusValue + ' status radio not found, retrying... (' + attempts + ' left)');
+        setTimeout(function() {
+            setCaseStatus(statusValue, attempts - 1);
+        }, 1000);
+    }
+}
+
 function armTransfer(id) {
     var dest = TRANSFER_DESTINATIONS[id];
     if (!dest) {
@@ -818,6 +845,7 @@ function armTransfer(id) {
     transferSendClicked = false;
     transferSawReply = false;
     console.log('[Transfers] Armed - transfer to ' + dest.option + ' will run after Send');
+    setCaseStatus('Work In Progress', 10);
     xferStartWatch();
 }
 
@@ -828,6 +856,9 @@ function disarmTransfer(reason) {
     transferSendClicked = false;
     transferSawReply = false;
     xferStopWatch();
+    if (reason === 'another button clicked' || reason === 'reply closed without sending') {
+        setCaseStatus('Resolved', 10);
+    }
 }
 
 function xferStartWatch() {
@@ -872,6 +903,7 @@ function xferWaitForSendDone(dest) {
         xferRunTransfer(dest).then(function(ok) {
             if (ok) {
                 console.log('[Transfers] Transfer complete - case is now in ' + dest.option);
+                setCaseStatus('Work In Progress', 10);
             } else {
                 console.warn('[Transfers] Transfer did NOT complete - check the Queue value and transfer manually if needed');
             }
@@ -1016,6 +1048,11 @@ async function xferRunTransfer(dest) {
 
             // Set to resolve
             setTimeout(function() {
+                if (pendingTransfer) {
+                    console.log("RESOLVE skipped - transfer armed, setting Work In Progress instead");
+                    setCaseStatus('Work In Progress', 10);
+                    return;
+                }
                 console.log("RESOLVE");
                 var resolveButton = document.querySelectorAll('[type="radio"]')[9];
                 resolveButton.click();

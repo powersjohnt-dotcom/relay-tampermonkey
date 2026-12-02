@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses R4C & RCM Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.51
+// @version      2.52
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @description  Automatically inserts responses for Relay issues
@@ -9,6 +9,7 @@
 // @match        https://paragon-na.amazon.com/hz/view-case?caseId=*
 // ==/UserScript==
     /*UPDATES:
+    12/02/2026: Transfer buttons now set the case to Work In Progress instead of Resolved (v2.52): the status flips when a transfer button is clicked and is set again once the transfer runs, so the receiving queue sees the case as still open. Clicking another button or closing the reply without sending puts it back to Resolved.
     12/01/2026: updated signature (v.2.5)
     12/02/2026: Version bump to 2.51 (v2.51): version 2.5 compares as older than 2.41, so Tampermonkey offered no update - this restores the update path. Same marybixl / MB signature addition as 2.5.
     11/26/2026: New 'Outside of Scope' button (v2.39): sends the out-of-scope escalation reply.
@@ -1598,6 +1599,32 @@ function xferWaitFor(check, timeoutMs, pollMs) {
     });
 }
 
+// Transferred cases stay Work In Progress, not Resolved - the receiving
+// queue still has work to do. Clicks the status radio by its value, the
+// same way setResolved clicks Resolved, and sets the status dropdown
+// group to match. Retries like setResolved.
+function setCaseStatus(statusValue, attempts) {
+    if (attempts <= 0) {
+        console.warn('[Transfers] Could not find ' + statusValue + ' status radio after retries');
+        return;
+    }
+    var statusButton = document.querySelector('kat-radiobutton[value="' + statusValue + '"] input[type="radio"]');
+    if (statusButton) {
+        statusButton.click();
+        var caseStatusGroup = document.querySelector('#case-status-dropdown-button-group');
+        if (caseStatusGroup) {
+            caseStatusGroup.value = statusValue;
+            caseStatusGroup.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        console.log('[Transfers] Status set to ' + statusValue);
+    } else {
+        console.log('[Transfers] ' + statusValue + ' status radio not found, retrying... (' + attempts + ' left)');
+        setTimeout(function() {
+            setCaseStatus(statusValue, attempts - 1);
+        }, 1000);
+    }
+}
+
 function armTransfer(id) {
     var dest = TRANSFER_DESTINATIONS[id];
     if (!dest) {
@@ -1608,6 +1635,7 @@ function armTransfer(id) {
     transferSendClicked = false;
     transferSawReply = false;
     console.log('[Transfers] Armed - transfer to ' + dest.option + ' will run after Send');
+    setCaseStatus('Work In Progress', 10);
     xferStartWatch();
 }
 
@@ -1618,6 +1646,9 @@ function disarmTransfer(reason) {
     transferSendClicked = false;
     transferSawReply = false;
     xferStopWatch();
+    if (reason === 'another button clicked' || reason === 'reply closed without sending') {
+        setCaseStatus('Resolved', 10);
+    }
 }
 
 function xferStartWatch() {
@@ -1662,6 +1693,7 @@ function xferWaitForSendDone(dest) {
         xferRunTransfer(dest).then(function(ok) {
             if (ok) {
                 console.log('[Transfers] Transfer complete - case is now in ' + dest.option);
+                setCaseStatus('Work In Progress', 10);
             } else {
                 console.warn('[Transfers] Transfer did NOT complete - check the Queue value and transfer manually if needed');
             }
@@ -1829,6 +1861,10 @@ button.addEventListener('click', () => {
 
             //Set to resolve
             function setResolved(attempts) {
+                if (pendingTransfer) {
+                    setCaseStatus('Work In Progress', 10);
+                    return;
+                }
                 if (attempts <= 0) {
                     console.warn("Could not find Resolved button after retries");
                     return;
