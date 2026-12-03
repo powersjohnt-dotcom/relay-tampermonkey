@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses MMPM Version 2 - Grouped — Team
 // @namespace    http://tampermonkey.net/
-// @version      3.51
+// @version      3.52
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @description  Automatically inserts responses for Relay issues - grouped and color-coded tech queue buttons
@@ -13,6 +13,7 @@
 (function() {
     'use strict';
     /*UPDATES:
+    12/03/2026: Added mercedtu / MT to the signature login and initials lists (v3.52).
     12/02/2026: Reply buttons now set the case status themselves (v3.51): a normal reply button marks the case Resolved when clicked, and a transfer button or the WIP/SIM button marks it Work-in-Progress - the automatic resolve after the reply locks is gone, so it can no longer overwrite a transfer. A reply typed by hand with no button no longer changes the status.
     12/02/2026: Transfer status fix (v3.50): the Work-in-Progress radio is found by its label text, not its value - the label reads 'Work-in-Progress' with hyphens, so the first build's value lookup never matched and the status never flipped. Same fix for the WIP/SIM button.
     12/02/2026: Transfer buttons and the WIP/SIM button now set the case to Work-in-Progress instead of Resolved (v3.50): the status flips when one of those buttons is clicked and, for transfers, is set again once the transfer runs, so the receiving queue sees the case as still open. Clicking another button or closing the reply without sending puts it back to Resolved.
@@ -749,8 +750,8 @@ Thanks for continuing to haul with Relay!`,
         }
     };
     //Edit signature
-    const loginID = ["sheshuv", "proskeal", "khatania", "chmnnin", "kiranmst", "kanellye", "chroscoe", "teewoma", "joswyatt", "legoodm", "isaispen", "wilsojel", "vkandu", "vaishgch", "tnadas", "jxpowers", "sulkeirh", "klakendr", "booxford", "marybixl", "greggorm" ]
-    const initials = ["-SV", "-AP", "-AK", "-CM", "-KM", "-NK", "-RR", "-TEW", "-TW", "-LG", "-Zay", "-JW", "-VK", "VS", "TD", "JP", "KS", "LR", "-BO", "MB", "-MM" ]
+    const loginID = ["sheshuv", "proskeal", "khatania", "chmnnin", "kiranmst", "kanellye", "chroscoe", "teewoma", "joswyatt", "legoodm", "isaispen", "wilsojel", "vkandu", "vaishgch", "tnadas", "jxpowers", "sulkeirh", "klakendr", "booxford", "marybixl", "mercedtu", "greggorm" ]
+    const initials = ["-SV", "-AP", "-AK", "-CM", "-KM", "-NK", "-RR", "-TEW", "-TW", "-LG", "-Zay", "-JW", "-VK", "VS", "TD", "JP", "KS", "LR", "-BO", "MB", "MT", "-MM" ]
 
     // Winter weather signature (11/17/2026, per J.T.): both notices in every signature - the case data has no reliable US/Canada signal, so each carrier reads their own section. Plain-text signature box, so links sit in parentheses next to the words (email clients make them clickable).
     const winterBlockUS = 'Attention Carriers — With winter weather approaching, preparation for challenging driving conditions is essential. We have several resources on Relay Learning Center, including Winter Weather Driving (https://relay.amazon.com/learning/all-resources?filterCriteria=winter) training, mechanical maintenance trainings found under the "Maintenance Category" (https://relay.amazon.com/learning/home) and The 90-Second Garage series (https://relay.amazon.com/learning/all-resources?filterCriteria=90-second), which has been expanded to include quick tips on vehicle inspections and basic mechanical fixes. Be sure to take advantage of available Deals and Discounts (https://relay.amazon.com/rewards/value-added-service) to maintain a healthy fleet and perform thorough pre-trip and post-trip vehicle inspections. Stay safe this season!';
