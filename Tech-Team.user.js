@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses MMPM Version 2 - Grouped — Team
 // @namespace    http://tampermonkey.net/
-// @version      3.54
+// @version      3.55
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @description  Automatically inserts responses for Relay issues - grouped and color-coded tech queue buttons
@@ -13,6 +13,7 @@
 (function() {
     'use strict';
     /*UPDATES:
+    12/08/2026: Removed the Insurance, Contracts, Assets, and Suspended reply buttons; those cases are now covered by the matching Transfer buttons (v3.55).
     12/08/2026: App + In-Transit combo now carries the same rewritten In-Transit guidance as the InTransit button (v3.54).
     12/08/2026: InTransit reply rewritten (v3.53): now opens with the technical-support queue redirect and drops the numbered steps.
     12/03/2026: Added mercedtu / MT to the signature login and initials lists (v3.52).
@@ -91,10 +92,6 @@
                     { id: 'paymentissue', text: 'Payment Issue' },
                     { id: 'generalsupport', text: 'General Support' },
                     { id: 'performance', text: 'Performance' },
-                    { id: 'insurance', text: 'Insurance' },
-                    { id: 'contracts', text: 'Contracts' },
-                    { id: 'assets', text: 'Assets' },
-                    { id: 'suspended', text: 'Suspended' },
                     { id: 'other', text: 'Other Issue' },
                     { id: 'outsideOfScope', text: 'Outside of Scope' },
                     { id: 'uiia', text: 'UIIA' },
@@ -354,13 +351,6 @@ To minimize these issues, your driver is encouraged to complete Pre-Registration
 If a load does not reflect on your Performance tab, for “last 6 active weeks” or “weekly” then it is not impacting your Relay Performance Score.
 
 Thanks for continuing to haul with Relay!`,
-        insurance: `Dear Carrier,
-
-Thank you for reaching out. However, this queue is meant for technical support needed with issues using the Relay app/portal.
-
-For issues related to Insurance, please navigate to Relay’s Support Center, click “create a new case” and select the Topic: Insurance Compliance.
-
-Thanks for continuing to haul with Relay!`,
         newcarrierloadvisibility: `Dear Carrier,
 
 The Relay Load Board limits new carrier bookings in their first few weeks to help ensure carriers do not overbook themselves while learning how to utilize the Relay Load Board. Once your first few weeks of executed loads are complete, your visibility to loads on the Relay Load Board will be dependent on your Relay Performance Score. For additional questions about your Relay Performance Score, please access the Frequently Asked Questions in your Support Center.
@@ -394,13 +384,6 @@ Thanks for continuing to haul with Relay!`,
         assigndrivers: `Dear Carrier,
 
 If you want to invite yourself or drivers to manage work in the app, you can do so through the Driver Roster. Driver invitations expire after 72 hours. If an invitation has expired, please navigate to the Driver Roster, select the driver, and resend the invite. Once you register yourself or drivers you can begin assigning work using the Trips page in Relay. For additional details on setting up drivers in the Driver Roster or assigning drivers work, please reference the Relay Carrier User Guide: https://dfz3xbn3chdu5.cloudfront.net/OptimusWebPlatform/release-notes/Relay_Carrier_User_Guide.pdf
-
-Thanks for continuing to haul with Relay!`,
-        assets: `Dear Carrier,
-
-Thank you for reaching out. However, this queue is meant for technical support needed with issues using the Relay app/portal.
-
-For issues related to Assets, please navigate to Relay’s Support Center, click “create a new case” and select the Topic: Assets.
 
 Thanks for continuing to haul with Relay!`,
         performance: `Dear Carrier,
@@ -572,36 +555,7 @@ In the meantime, here is what worked as a temporary workaround:
 4) Check the “Cached images and files” box and then click “Clear data”.
 
 Thanks for continuing to haul with Relay!`,
-        contracts: `Dear Carrier,
-
-Thank you for reaching out. However, this queue is meant for technical support needed with issues using the Relay app/portal.
-
-For issues related to Contracts, please navigate to Relay’s Support Center, click “create a new case” and select the Topic: Short-Term Contracts.
-
-Thanks for continuing to haul with Relay!`,
         // New buttons: texts verbatim from J.T.'s sent Tech replies (identical to Support's Suspended / Submit BOL / Call Back / Badge responses). They open "Dear Valued Carrier," like his sent replies, while the rest of Tech opens "Dear Carrier,".
-        suspended: `Dear Carrier,
-
-Thank you for reaching out. We understand your concern regarding your account status. However, account suspension inquiries are handled by a specialized team that has the tools and access to assist you directly.
-
-Next Steps:
-
-Please contact the Account Management team at the following email for further assistance with your suspended account:
-
-Open a new case by emailing relay-am@amazon.com
-
-When reaching out, we recommend including the following details to help expedite your request:
-
-SCAC (Standard Carrier Alpha Code)
-Brief description of the circumstances surrounding the suspension
-Any relevant documentation that may support your inquiry
-The Account Management team will review your case and provide guidance on next steps.
-
-For additional support, please visit the Relay Support Center at: https://relay.amazon.com/cases/sc/help
-
-For additional resources, please visit the Relay Learning Center at: https://relay.amazon.com/cases/sc/learning
-
-Thanks for continuing to haul with Relay!`,
         submitBol: `Dear Carrier,
 
 Thank you for reaching out. For assistance with submitting your Bill of Lading (BOL) or Proof of Delivery (POD), please contact the Amazon Freight Payments team directly at:
@@ -788,9 +742,6 @@ Thanks for continuing to haul with Relay!`,
         "Payment Issue":             { category: "Relay-dispute-cases-bycarriers", categoryValue: "36277959401", code: "Relay-carriers-disputes-of-payment", codeValue: "46808022751" },
         "General Support":           { category: "Relay-account-category-main-category", categoryValue: "46658786461", code: "Other", codeValue: "51180030591" },
         "Performance":               { category: "Relay-dispute-cases-bycarriers", categoryValue: "36277959401", code: "Relay-carriers-performance-disputes", codeValue: "46808022761" },
-        "Insurance":                 { category: "Generic-queries-for-relay-carrier-support", categoryValue: "46660406411", code: "Insurance", codeValue: "51180240051" },
-        "Contracts":                 { category: "Relay-account-category-main-category", categoryValue: "46658786461", code: "Short-term-contract", codeValue: "51180030561" },
-        "Assets":                    { category: "Generic-queries-for-relay-carrier-support", categoryValue: "46660406411", code: "Relay-other-generic-issues", codeValue: "51180240061" },
         "Other Issue":               { category: "Relay-account-category-main-category", categoryValue: "46658786461", code: "Other", codeValue: "51180030591" },
         "Outside of Scope":          { category: "Relay-account-category-main-category", categoryValue: "46658786461", code: "Other", codeValue: "51180030591" },
         "UIIA":                      { category: "Relay-account-category-main-category", categoryValue: "46658786461", code: "Other", codeValue: "51180030591" },
@@ -807,7 +758,6 @@ Thanks for continuing to haul with Relay!`,
         "Transfer to Suspension Appeals":   { category: "Loadboard-suspension-queries", categoryValue: "45546793241", code: "Loadboard-Suspension-Low-Performance-carriers", codeValue: "46809635491" },
         "Transfer to Account Verification": { category: "Relay-account-category-main-category", categoryValue: "46658786461", code: "Other", codeValue: "51180030591" },
         "RLB NoLoad":                { category: "Loadboard-suspension-queries", categoryValue: "45546793241", code: "Loadboard-Suspension-Low-Performance-carriers", codeValue: "46809635491" },
-        "Suspended":                 { category: "Loadboard-suspension-queries", categoryValue: "45546793241", code: "Loadboard-Suspension-Low-Performance-carriers", codeValue: "46809635491" },
         "New Carrier Loads Visibility": { category: "Loadboard-suspension-queries", categoryValue: "45546793241", code: "Loadboard-Suspension-Low-Performance-carriers", codeValue: "46809635491" },
         "AssignDrivers":             { category: "Tech-Issues-R4D-query", categoryValue: "36277959391", code: "Relay-carrier-can't-assign-driver", codeValue: "46808022741" },
         "Driver Assignment Issue":   { category: "Tech-Issues-R4D-query", categoryValue: "36277959391", code: "Relay-carrier-can't-assign-driver", codeValue: "46808022741" },

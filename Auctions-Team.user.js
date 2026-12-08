@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses RFA Auctions Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.9
+// @version      2.10
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @description  Automatically inserts responses for Relay Auctions Support issues
@@ -11,6 +11,7 @@
 // ==/UserScript==
 
     /*UPDATES:
+    12/08/2026: Removed the Suspended reply button; suspension appeals now go through the Transfer to Suspension Appeals button (v2.10).
     12/03/2026: Added mercedtu / MT to the signature login and initials lists (v2.9). The script now runs with @grant none, the same as Tech, so it executes directly in the page context.
     12/02/2026: Reply buttons now set the case status themselves (v2.8): a normal reply button marks the case Resolved when clicked, and a transfer button marks it Work-in-Progress - the automatic resolve after the reply locks is gone, so it can no longer overwrite a transfer. A reply typed by hand with no button no longer changes the status.
     12/02/2026: Transfer status fix (v2.7): the Work-in-Progress radio is found by its label text, not its value - the label reads 'Work-in-Progress' with hyphens, so the first build's value lookup never matched and the status never flipped.
@@ -58,7 +59,6 @@
                     { id: 'untendered', text: 'Untendered Contracts' },
                     { id: 'performance', text: 'Performance' },
                     { id: 'payment', text: 'Payment' },
-                    { id: 'suspended', text: 'Suspended' },
                     { id: 'cancellationFollowup', text: 'Cancel Follow-up' },
                     { id: 'tenderedFollowup', text: 'Tendered Follow-up' },
                     { id: 'awardedContract', text: 'Awarded Contract' },
@@ -229,15 +229,6 @@ Go to Relay > Payments > File a dispute > Continue to file a dispute (from dialo
 If you want to add the “Missing item”
 Go to Relay > Payments > Missing Item > Load > Enter Load Id > Add to dispute.
 Once you file a dispute, please follow-up with prelay@amazon.com.
-If you have any additional details or questions in the meantime, please reply to this case or visit the Relay Support Center at: https://relay.amazon.com/cases/sc/help
-
-Thanks for continuing to haul with Relay.`,
-
-        suspended: `Dear Carrier,
-
-Relay Auction Support is not responsible for assisting with suspended account issues and will not have answers to your questions regarding your suspended account.
-
-You will need to reach out directly to relay-am@amazon.com for further assistance as our department cannot restore any suspended account.
 If you have any additional details or questions in the meantime, please reply to this case or visit the Relay Support Center at: https://relay.amazon.com/cases/sc/help
 
 Thanks for continuing to haul with Relay.`,
