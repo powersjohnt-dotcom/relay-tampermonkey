@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses MMPM Version 2 - Grouped — Team
 // @namespace    http://tampermonkey.net/
-// @version      3.53
+// @version      3.54
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @description  Automatically inserts responses for Relay issues - grouped and color-coded tech queue buttons
@@ -13,6 +13,7 @@
 (function() {
     'use strict';
     /*UPDATES:
+    12/08/2026: App + In-Transit combo now carries the same rewritten In-Transit guidance as the InTransit button (v3.54).
     12/08/2026: InTransit reply rewritten (v3.53): now opens with the technical-support queue redirect and drops the numbered steps.
     12/03/2026: Added mercedtu / MT to the signature login and initials lists (v3.52).
     12/02/2026: Reply buttons now set the case status themselves (v3.51): a normal reply button marks the case Resolved when clicked, and a transfer button or the WIP/SIM button marks it Work-in-Progress - the automatic resolve after the reply locks is gone, so it can no longer overwrite a transfer. A reply typed by hand with no button no longer changes the status.
@@ -498,12 +499,10 @@ How to Get In-Transit Trip Support:
 
 For issues related to In-Transit Trips please take the following steps:
 
-1. Go to your "Trips" and then "In Transit.".
-2. Identify the Trip/VRID needing support.
-3. Use the dropdown options to complete the delay report.
-4. Describe the issue and follow the prompts.
-
-If you need live assistance with an active load, you can also request a callback directly through the Relay app by following these steps:
+Go to your "Trips" and then "In Transit.".
+Identify the Trip/VRID needing support.
+Use the dropdown options to complete the delay report.
+Describe the issue and follow the prompts. If you need live assistance with an active load, you can also request a callback directly through the Relay app by following these steps:
 
 Open the Relay Mobile App
 Navigate to the load in question
@@ -511,10 +510,10 @@ Select "Request a call back" to connect with our live operations team
 
 For Trip Completion issues (request a timestamp)
 
-1. Go to your "Trips" and then "In Transit.".
-2. Identify the VRID and select "Request trip support" under it.
-3. Select "Create a new case" in the right side panel.
-4. Choose "Trip Completion Status Dispute" and provide details about the issue.
+Go to your "Trips" and then "In Transit.".
+Identify the VRID and select "Request trip support" under it.
+Select "Create a new case" in the right side panel.
+Choose "Trip Completion Status Dispute" and provide details about the issue.
 
 You can report a delay in Amazon Relay. Go to Trips > In Transit, and then click on the trip that is delayed. Click Report delay, and fill in the form with the new ETA and the reason for the delay.
 
