@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses RFA Auctions Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.10
+// @version      2.11
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @description  Automatically inserts responses for Relay Auctions Support issues
@@ -11,6 +11,7 @@
 // ==/UserScript==
 
     /*UPDATES:
+    12/09/2026: More Information response (v2.11): the Support Center and Learning Center links now point to relay.amazon.com instead of relay.amazon.ca.
     12/08/2026: Removed the Suspended reply button; suspension appeals now go through the Transfer to Suspension Appeals button (v2.10).
     12/03/2026: Added mercedtu / MT to the signature login and initials lists (v2.9). The script now runs with @grant none, the same as Tech, so it executes directly in the page context.
     12/02/2026: Reply buttons now set the case status themselves (v2.8): a normal reply button marks the case Resolved when clicked, and a transfer button marks it Work-in-Progress - the automatic resolve after the reply locks is gone, so it can no longer overwrite a transfer. A reply typed by hand with no button no longer changes the status.
@@ -293,9 +294,9 @@ Could you please share any screenshot(s), Contract IDs, and more details of the 
 
 Thank you for your continued partnership with Relay.
 
-For additional support, please visit the Relay Support Center at: https://relay.amazon.ca/cases/sc/help
+For additional support, please visit the Relay Support Center at: https://relay.amazon.com/cases/sc/help
 
-For additional resources, please visit the Relay Learning Center at: https://relay.amazon.ca/cases/sc/learning`,
+For additional resources, please visit the Relay Learning Center at: https://relay.amazon.com/cases/sc/learning`,
 
         inTransit: `Dear Valued Carrier,
 
