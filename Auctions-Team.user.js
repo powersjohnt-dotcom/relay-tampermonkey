@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses RFA Auctions Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.11
+// @version      2.12
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @description  Automatically inserts responses for Relay Auctions Support issues
@@ -11,6 +11,7 @@
 // ==/UserScript==
 
     /*UPDATES:
+    12/09/2026: In-transit reply rewritten (v2.12): the In-Transit reply now uses the new transit-time, delay-report, callback and performance-dispute guidance, and the Trip Completion timestamp steps are removed.
     12/09/2026: More Information response (v2.11): the Support Center and Learning Center links now point to relay.amazon.com instead of relay.amazon.ca.
     12/08/2026: Removed the Suspended reply button; suspension appeals now go through the Transfer to Suspension Appeals button (v2.10).
     12/03/2026: Added mercedtu / MT to the signature login and initials lists (v2.9). The script now runs with @grant none, the same as Tech, so it executes directly in the page context.
@@ -302,12 +303,7 @@ For additional resources, please visit the Relay Learning Center at: https://rel
 
 Thank you for reaching out. This queue is designated for Relay Auctions support, which handles requests such as contract cancellations, missing VRIDs from awarded contracts, right-sizing contracts, incorrect configuration reports, and contract extensions.
 
-For issues related to In-Transit Trips please take the following steps:
-
-1. Go to your "Trips" and then "In Transit.".
-2. Identify the Trip/VRID needing support.
-3. Use the dropdown options to complete the delay report.
-4. Describe the issue and follow the prompts.
+Actual transit time may differ from the planned transit time due to traffic patterns. To report an in-transit delay Go to Trips > In Transit, and then click on the trip that is delayed. Click Report delay, and fill in the form with the new ETA and the reason for the delay.
 
 If you need live assistance with an active load, you can also request a callback directly through the Relay app by following these steps:
 
@@ -315,14 +311,9 @@ Open the Relay Mobile App
 Navigate to the load in question
 Select "Request a call back" to connect with our live operations team
 
-For Trip Completion issues (request a timestamp)
+If your performance score is impacted by what you believe to be an incorrect transit time please file a performance dispute by navigating to the Performance page and clicking the Dispute button next to the applicable Tour ID/ VRID.
 
-1. Go to your "Trips" and then "In Transit.".
-2. Identify the VRID and select "Request trip support" under it..
-3. Select "Create a new case" in the right side panel..
-4. Choose "Trip Completion Status Dispute" and provide details about the issue..
-
-You can report a delay in Amazon Relay. Go to Trips > In Transit, and then click on the trip that is delayed. Click Report delay, and fill in the form with the new ETA and the reason for the delay.
+If a load does not reflect on your Performance tab, for "last 6 active weeks" or "weekly" then it is not impacting your Relay Performance Score.
 
 Relay Assistant for In-Transit Trips: https://relay.amazon.com/learning?filterCriteria=Relay%20Assistant%3A%20Trip%20Support&openCourse=4eb24a0b-6896-4d50-8dee-5c4451b93841&ref=owp_nav_learning_center
 For additional support, please visit the Relay Support Center at: https://relay.amazon.com/cases/sc/help

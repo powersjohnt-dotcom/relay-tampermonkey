@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses R4C & RCM Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.55
+// @version      2.56
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @description  Automatically inserts responses for Relay issues
@@ -10,6 +10,7 @@
 // @grant        none
 // ==/UserScript==
     /*UPDATES:
+    12/09/2026: In-transit replies rewritten (v2.56): the In-Transit and App + In-Transit replies now use the new transit-time, delay-report, callback and performance-dispute guidance.
     12/03/2026: Added mercedtu / MT to the signature login and initials lists (v2.55). The script now runs with @grant none, the same as Tech, so it executes directly in the page context.
     12/02/2026: Reply buttons now set the case status themselves (v2.54): a normal reply button marks the case Resolved when clicked, and a transfer button marks it Work-in-Progress - the automatic resolve after the reply locks is gone, so it can no longer overwrite a transfer. A reply typed by hand with no button no longer changes the status.
     12/02/2026: Transfer status fix (v2.53): the Work-in-Progress radio is found by its label text, not its value - the label reads 'Work-in-Progress' with hyphens, so the first build's value lookup never matched and the status never flipped.
@@ -798,11 +799,7 @@ Still experiencing issues? Navigate to the Relay Support Center via your Relay a
 
 How to Get In-Transit Trip Support:
 
-Navigate to the "Trips" tab in the Relay portal
-Select the trip needing support
-Click "Ask a question"
-Select the specific load
-Describe the issue and follow the prompts
+Actual transit time may differ from the planned transit time due to traffic patterns. To report an in-transit delay Go to Trips > In Transit, and then click on the trip that is delayed. Click Report delay, and fill in the form with the new ETA and the reason for the delay.
 
 If you need live assistance with an active load, you can also request a callback directly through the Relay app by following these steps:
 
@@ -810,15 +807,9 @@ Open the Relay Mobile App
 Navigate to the load in question
 Select "Request a call back" to connect with our live operations team
 
-How to Report a Delay:
+If your performance score is impacted by what you believe to be an incorrect transit time please file a performance dispute by navigating to the Performance page and clicking the Dispute button next to the applicable Tour ID/ VRID.
 
-If you are experiencing a delay, you can report it directly in the Relay portal:
-
-Navigate to Trips > In Transit
-Click on the trip that is delayed
-Select "Report delay"
-Complete the form with the updated ETA and the reason for the delay
-Reporting delays promptly helps support your On-Time Performance score.
+If a load does not reflect on your Performance tab, for "last 6 active weeks" or "weekly" then it is not impacting your Relay Performance Score.
 
 Trip Completion Status Disputes:
 
@@ -1025,13 +1016,7 @@ Thanks for continuing to haul with Relay!`,
 
 Thank you for reaching out. For inquiries related to in-transit trips, you can access real-time support directly through the Relay portal by following these steps:
 
-How to Get In-Transit Trip Support:
-
-Navigate to the "Trips" tab in the Relay portal
-Select the trip needing support
-Click "Ask a question"
-Select the specific load
-Describe the issue and follow the prompts
+Actual transit time may differ from the planned transit time due to traffic patterns. To report an in-transit delay Go to Trips > In Transit, and then click on the trip that is delayed. Click Report delay, and fill in the form with the new ETA and the reason for the delay.
 
 If you need live assistance with an active load, you can also request a callback directly through the Relay app by following these steps:
 
@@ -1039,15 +1024,9 @@ Open the Relay Mobile App
 Navigate to the load in question
 Select "Request a call back" to connect with our live operations team
 
-How to Report a Delay:
+If your performance score is impacted by what you believe to be an incorrect transit time please file a performance dispute by navigating to the Performance page and clicking the Dispute button next to the applicable Tour ID/ VRID.
 
-If you are experiencing a delay, you can report it directly in the Relay portal:
-
-Navigate to Trips > In Transit
-Click on the trip that is delayed
-Select "Report delay"
-Complete the form with the updated ETA and the reason for the delay
-Reporting delays promptly helps support your On-Time Performance score.
+If a load does not reflect on your Performance tab, for "last 6 active weeks" or "weekly" then it is not impacting your Relay Performance Score.
 
 Trip Completion Status Disputes:
 
