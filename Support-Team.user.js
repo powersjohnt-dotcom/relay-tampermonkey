@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses R4C & RCM Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.56
+// @version      2.57
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @description  Automatically inserts responses for Relay issues
@@ -10,6 +10,7 @@
 // @grant        none
 // ==/UserScript==
     /*UPDATES:
+    12/09/2026: In-transit replies trimmed (v2.57): removed the 'For inquiries related to in-transit trips' opening line and the Trip Completion Status Disputes pointer and stuck-load email from the In-Transit and App + In-Transit replies.
     12/09/2026: In-transit replies rewritten (v2.56): the In-Transit and App + In-Transit replies now use the new transit-time, delay-report, callback and performance-dispute guidance.
     12/03/2026: Added mercedtu / MT to the signature login and initials lists (v2.55). The script now runs with @grant none, the same as Tech, so it executes directly in the page context.
     12/02/2026: Reply buttons now set the case status themselves (v2.54): a normal reply button marks the case Resolved when clicked, and a transfer button marks it Work-in-Progress - the automatic resolve after the reply locks is gone, so it can no longer overwrite a transfer. A reply typed by hand with no button no longer changes the status.
@@ -811,12 +812,6 @@ If your performance score is impacted by what you believe to be an incorrect tra
 
 If a load does not reflect on your Performance tab, for "last 6 active weeks" or "weekly" then it is not impacting your Relay Performance Score.
 
-Trip Completion Status Disputes:
-
-If you need to dispute a trip completion status, please navigate to the Relay Support Center via your Relay account and create a case under the Topic: Relay Trip Completion Status Dispute.
-
-If your trip is stuck in-transit and the above steps do not resolve the issue, you can send an email to Relay-tripstatus-disputes@amazon.com. Please make sure to include your VRID and any relevant details about the situation (e.g., if you were verbally released from a load). The team will process the necessary updates in the system.
-
 Helpful Resources:
 
 Relay Assistant for In-Transit Trips: https://relay.amazon.com/learning?filterCriteria=Relay%20Assistant%3A%20Trip%20Support&openCourse=4eb24a0b-6896-4d50-8dee-5c4451b93841&ref=owp_nav_learning_center
@@ -1014,7 +1009,7 @@ Thanks for continuing to haul with Relay!`,
 
         intransit: `Dear Valued Carrier,
 
-Thank you for reaching out. For inquiries related to in-transit trips, you can access real-time support directly through the Relay portal by following these steps:
+Thank you for reaching out.
 
 Actual transit time may differ from the planned transit time due to traffic patterns. To report an in-transit delay Go to Trips > In Transit, and then click on the trip that is delayed. Click Report delay, and fill in the form with the new ETA and the reason for the delay.
 
@@ -1027,12 +1022,6 @@ Select "Request a call back" to connect with our live operations team
 If your performance score is impacted by what you believe to be an incorrect transit time please file a performance dispute by navigating to the Performance page and clicking the Dispute button next to the applicable Tour ID/ VRID.
 
 If a load does not reflect on your Performance tab, for "last 6 active weeks" or "weekly" then it is not impacting your Relay Performance Score.
-
-Trip Completion Status Disputes:
-
-If you need to dispute a trip completion status, please navigate to the Relay Support Center via your Relay account and create a case under the Topic: Relay Trip Completion Status Dispute.
-
-If your trip is stuck in-transit and the above steps do not resolve the issue, you can send an email to Relay-tripstatus-disputes@amazon.com. Please make sure to include your VRID and any relevant details about the situation (e.g., if you were verbally released from a load). The team will process the necessary updates in the system.
 
 Helpful Resources:
 
