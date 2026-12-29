@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses MMPM Version 2 - Grouped — Team
 // @namespace    http://tampermonkey.net/
-// @version      3.56
+// @version      3.57
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @description  Automatically inserts responses for Relay issues - grouped and color-coded tech queue buttons
@@ -13,6 +13,7 @@
 (function() {
     'use strict';
     /*UPDATES:
+    12/29/2026: Signature loading now retries until the initials and winter notices are verified in the signature box, and Review waits for that check instead of running on a fixed timer (v3.57).
     12/09/2026: In-transit replies rewritten (v3.56): the In-Transit and App + In-Transit replies now use the new transit-time, delay-report, callback and performance-dispute guidance, and the Trip Completion timestamp steps are removed.
     12/08/2026: Removed the Insurance, Contracts, Assets, and Suspended reply buttons; those cases are now covered by the matching Transfer buttons (v3.55).
     12/08/2026: App + In-Transit combo now carries the same rewritten In-Transit guidance as the InTransit button (v3.54).
@@ -695,31 +696,62 @@ Thanks for continuing to haul with Relay!`,
     // Winter weather signature (11/17/2026, per J.T.): both notices in every signature - the case data has no reliable US/Canada signal, so each carrier reads their own section. Plain-text signature box, so links sit in parentheses next to the words (email clients make them clickable).
     const winterBlockUS = 'Attention Carriers — With winter weather approaching, preparation for challenging driving conditions is essential. We have several resources on Relay Learning Center, including Winter Weather Driving (https://relay.amazon.com/learning/all-resources?filterCriteria=winter) training, mechanical maintenance trainings found under the "Maintenance Category" (https://relay.amazon.com/learning/home) and The 90-Second Garage series (https://relay.amazon.com/learning/all-resources?filterCriteria=90-second), which has been expanded to include quick tips on vehicle inspections and basic mechanical fixes. Be sure to take advantage of available Deals and Discounts (https://relay.amazon.com/rewards/value-added-service) to maintain a healthy fleet and perform thorough pre-trip and post-trip vehicle inspections. Stay safe this season!';
     const winterBlockCA = 'Attention Carriers — With winter weather approaching, preparation for challenging driving conditions is essential. We have several resources on Relay Learning Centre, including Winter Weather Driving (https://relay.amazon.ca/learning/all-resources?filterCriteria=winter) training, mechanical maintenance trainings found under the "Maintenance Category" (https://relay.amazon.ca/learning/all-resources?filterCriteria=maintenance) and the 90-Second Garage (https://relay.amazon.ca/learning/all-resources?filterCriteria=garage) series, which has been expanded to include quick tips on vehicle inspections and basic mechanical fixes. Be sure to perform thorough pre-trip and post-trip vehicle inspections. Stay safe this season!';
-    function EditSignature()
-    {
-        console.log("Edit Signature 2");
-        var signatureButton = document.querySelectorAll('[class="email-button py-0 selected"]')[0];
-        if(!signatureButton.textContent.includes("Discard"))
-        {
-            try {
-                signatureButton.click();
-            } catch (e) {
-                console.log('[Relay Script] EditSignature: signature toggle click failed, filling signature anyway. Error: ' + (e && e.message ? e.message : e) + ' Button text: ' + JSON.stringify(signatureButton.textContent) + ' Button class: ' + signatureButton.className);
+    var signaturePromise = null;
+    function EditSignature() {
+        if (signaturePromise) return signaturePromise;
+        signaturePromise = new Promise(function(resolve) {
+            var attempts = 0;
+            var toggleClicked = false;
+            function desiredSignature() {
+                var userEl = document.getElementsByClassName("text_hF6BH")[0];
+                if (!userEl || !userEl.children[0]) return null;
+                var parts = userEl.children[0].textContent.split("User: ");
+                if (parts.length < 2) return null;
+                var navListuserName = parts[1].split("Tenant: ")[0].trim();
+                var userName = loginID.indexOf(navListuserName);
+                if (userName < 0 || !initials[userName]) return null;
+                return initials[userName] + "\r\nRelay Product Excellence\r\n\r\nUS Carriers:\r\n" + winterBlockUS + "\r\n\r\nCanadian Carriers:\r\n" + winterBlockCA;
             }
-            setTimeout(function() {
+            function signatureIsReady(box, desired) {
+                return !!(box && desired && box.value.indexOf(desired.split("\r\n")[0]) === 0 && box.value.includes("US Carriers:") && box.value.includes(winterBlockUS) && box.value.includes("Canadian Carriers:") && box.value.includes(winterBlockCA));
+            }
+            function finish(ready) {
+                signaturePromise = null;
+                if (ready) console.log("[Relay Script] Signature verified: initials and winter notices are loaded.");
+                else console.warn("[Relay Script] Signature could not be verified after retries; Review was not auto-clicked so the Paragon default signature is not sent by mistake.");
+                resolve(ready);
+            }
+            function attempt() {
+                attempts++;
+                var desired = desiredSignature();
                 var signatureBox = document.getElementsByClassName("shadow-none")[1];
-                if(signatureBox)
-                {
-                    var navListuserName = document.getElementsByClassName("text_hF6BH")[0].children[0].textContent.split("User: ")[1].split("Tenant: ")[0].trim()
-                    var userName = loginID.indexOf(navListuserName);
-                    var findInitial = initials[userName]
-                    signatureBox.value = findInitial + "\r\nRelay Product Excellence\r\n\r\nUS Carriers:\r\n" + winterBlockUS + "\r\n\r\nCanadian Carriers:\r\n" + winterBlockCA;
-                    signatureBox.dispatchEvent(new Event('input', {bubbles:true}));
+                if (signatureIsReady(signatureBox, desired)) return finish(true);
+                if (signatureBox && desired) {
+                    signatureBox.value = desired;
+                    signatureBox.dispatchEvent(new Event('input', { bubbles: true }));
+                    signatureBox.dispatchEvent(new Event('change', { bubbles: true }));
                     signatureBox.style.height = "1px";
                     signatureBox.style.height = signatureBox.scrollHeight + "px";
+                    setTimeout(function() {
+                        if (signatureIsReady(document.getElementsByClassName("shadow-none")[1], desired)) finish(true);
+                        else if (attempts < 40) attempt();
+                        else finish(false);
+                    }, 300);
+                    return;
                 }
-            }, 1000);
-        }
+                if (!toggleClicked) {
+                    var signatureButton = document.querySelectorAll('[class="email-button py-0 selected"]')[0];
+                    if (signatureButton && !signatureButton.textContent.includes("Discard")) {
+                        try { signatureButton.click(); toggleClicked = true; }
+                        catch (e) { console.log("[Relay Script] EditSignature: signature toggle click failed, retrying. Error: " + (e && e.message ? e.message : e)); }
+                    }
+                }
+                if (attempts < 40) setTimeout(attempt, 500);
+                else finish(false);
+            }
+            attempt();
+        });
+        return signaturePromise;
     }
     // Category / Reason Code mappings - keyed by button text, like the main script.
     // Values are the Paragon category/reason IDs you supplied on 10/29/2026.
@@ -1238,7 +1270,8 @@ Thanks for continuing to haul with Relay!`,
 
             // Click the "Review" button after response + dropdowns are done,
             // exactly like the main script: 2s delay, then up to 5 retries.
-            setTimeout(function() {
+            Promise.all([EditSignature(), new Promise(function(resolve) { setTimeout(resolve, 2000); })]).then(function(results) { var signatureReady = results[0];
+                if (!signatureReady) return;
                 console.log("REVIEW BUTTON - triggered by: " + text);
                 function clickReview(attempts) {
                     if (attempts <= 0) {
@@ -1260,7 +1293,7 @@ Thanks for continuing to haul with Relay!`,
                     }
                 }
                 clickReview(5);
-            }, 2000);
+            });
         });
 
         return button;
