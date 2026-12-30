@@ -1,15 +1,16 @@
 // ==UserScript==
 // @name         RCM Support Team
 // @namespace    http://tampermonkey.net/
-// @version      1.1
+// @version      1.2
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/RCM-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/RCM-Team.user.js
 // @description  Automatically inserts responses for Relay Short-Term Contract (RCM) issues
 // @author       Julian Woolcott & Hayden Lindsey & Sheshu Venugopal
-// @match        https://paragon-na.amazon.com/hz/view-case?caseId=* // Paragon case pages only
+// @match        https://paragon-na.amazon.com/hz/view-case?caseId=*
 // @grant        none
 // ==/UserScript==
     /*UPDATES:
+    12/30/2026: v1.2 fixes the @match line (a trailing comment kept the script from running on case pages).
     12/30/2026: v1.1 adds the Block Schedule response (Contracts / Adjustment, Resolved) and replaces the Access After Suspension response.
     12/30/2026: First release (v1.0): RCM queue script with 14 contract responses and 11 transfer buttons, queue-gated to rcm-support, with switch buttons to and from the Support, Tech and Auctions bars.
     */
