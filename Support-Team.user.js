@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Amazon Relay Responses R4C & RCM Support — Team
+// @name         R4C Support Team
 // @namespace    http://tampermonkey.net/
-// @version      2.58
+// @version      2.59
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @description  Automatically inserts responses for Relay issues
@@ -10,6 +10,7 @@
 // @grant        none
 // ==/UserScript==
     /*UPDATES:
+    12/30/2026: RCM queue support removed (v2.59): the script now activates only on r4c-support cases and is renamed R4C Support Team.
     12/29/2026: Signature loading now retries until the initials and winter notices are verified in the signature box, and Review waits for that check instead of running on a fixed timer (v2.58).
     12/09/2026: In-transit replies trimmed (v2.57): removed the 'For inquiries related to in-transit trips' opening line and the Trip Completion Status Disputes pointer and stuck-load email from the In-Transit and App + In-Transit replies.
     12/09/2026: In-transit replies rewritten (v2.56): the In-Transit and App + In-Transit replies now use the new transit-time, delay-report, callback and performance-dispute guidance.
@@ -2125,11 +2126,10 @@ if (!window.__tmMainSidebarResize) {
             if (crossQueueMode) { return; }
             try
             {
-                var myQueue = "r4c-support@amazon.com";//change to your queue
-                var myQueueTwo = "rcm-support@amazon.com";
+                var myQueue = "r4c-support@amazon.com"; // R4C queue only
                 var p = document.getElementsByClassName("label");
                 var currentQueue = p[2].nextElementSibling;
-                if(currentQueue.textContent === myQueue || currentQueue.textContent === myQueueTwo)
+                if(currentQueue.textContent === myQueue)
                 {
                     setTimeout(function(){
                         AfterLock()
@@ -2243,8 +2243,7 @@ if (!window.__tmMainSidebarResize) {
     // queue. This is what lets both scripts stay enabled at the same time
     // without showing two bars.
     const allowedQueueValues = new Set([
-        "r4c-support@amazon.com", // support queue
-        "rcm-support@amazon.com" // second gate: RCM queue
+        "r4c-support@amazon.com" // R4C support queue only
     ]);
 
     function readQueueValue() {
@@ -2269,14 +2268,14 @@ if (!window.__tmMainSidebarResize) {
                 return;
             }
             if (queue) {
-                console.log('[Main script] Queue gate: queue is not an allowed queue (r4c-support / rcm-support), not activating (switch is in the native bar).');
+                console.log('[Main script] Queue gate: queue is not an allowed queue (r4c-support only), not activating (switch is in the native bar).');
                 return;
             }
             attempts++;
             if (attempts < 30) {
                 setTimeout(check, 500);
             } else {
-                console.log('[Main script] Queue gate: queue is not an allowed queue (r4c-support / rcm-support), not activating (switch is in the native bar).');
+                console.log('[Main script] Queue gate: queue is not an allowed queue (r4c-support only), not activating (switch is in the native bar).');
             }
         };
         check();
