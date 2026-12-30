@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses RFA Auctions Support — Team
 // @namespace    http://tampermonkey.net/
-// @version      2.13
+// @version      2.14
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Auctions-Team.user.js
 // @description  Automatically inserts responses for Relay Auctions Support issues
@@ -11,6 +11,7 @@
 // ==/UserScript==
 
     /*UPDATES:
+    12/30/2026: Switch buttons now also attach into the new RCM bar, so RCM responses are one switch away (v2.14).
     12/29/2026: Signature loading now retries until the initials and winter notices are verified in the signature box, and Review waits for that check instead of running on a fixed timer (v2.13).
     12/09/2026: In-transit reply rewritten (v2.12): the In-Transit reply now uses the new transit-time, delay-report, callback and performance-dispute guidance, and the Trip Completion timestamp steps are removed.
     12/09/2026: More Information response (v2.11): the Support Center and Learning Center links now point to relay.amazon.com instead of relay.amazon.ca.
@@ -1114,7 +1115,8 @@ async function xferRunTransfer(dest) {
     let hiddenBarLabel = '';
     const OTHER_BARS = [
         { id: 'tm-main-bar', label: 'Support' },
-        { id: 'tm-tech-bar', label: 'Tech' }
+        { id: 'tm-tech-bar', label: 'Tech' },
+        { id: 'tm-rcm-bar', label: 'RCM' }
     ];
     function hideOtherBars() {
         OTHER_BARS.forEach(function(other) {

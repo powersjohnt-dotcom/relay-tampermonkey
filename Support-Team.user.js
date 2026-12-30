@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         R4C Support Team
 // @namespace    http://tampermonkey.net/
-// @version      2.59
+// @version      2.60
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Support-Team.user.js
 // @description  Automatically inserts responses for Relay issues
@@ -10,6 +10,7 @@
 // @grant        none
 // ==/UserScript==
     /*UPDATES:
+    12/30/2026: Switch buttons now also attach into the new RCM bar, so RCM responses are one switch away (v2.60).
     12/30/2026: RCM queue support removed (v2.59): the script now activates only on r4c-support cases and is renamed R4C Support Team.
     12/29/2026: Signature loading now retries until the initials and winter notices are verified in the signature box, and Review waits for that check instead of running on a fixed timer (v2.58).
     12/09/2026: In-transit replies trimmed (v2.57): removed the 'For inquiries related to in-transit trips' opening line and the Trip Completion Status Disputes pointer and stuck-load email from the In-Transit and App + In-Transit replies.
@@ -1917,7 +1918,8 @@ button.addEventListener('click', () => {
     let hiddenBarLabel = '';
     const OTHER_BARS = [
         { id: 'tm-tech-bar', label: 'Tech' },
-        { id: 'tm-auctions-bar', label: 'Auctions' }
+        { id: 'tm-auctions-bar', label: 'Auctions' },
+        { id: 'tm-rcm-bar', label: 'RCM' }
     ];
     function hideOtherBars() {
         OTHER_BARS.forEach(function(other) {

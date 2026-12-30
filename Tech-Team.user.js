@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amazon Relay Responses MMPM Version 2 - Grouped — Team
 // @namespace    http://tampermonkey.net/
-// @version      3.57
+// @version      3.58
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/Tech-Team.user.js
 // @description  Automatically inserts responses for Relay issues - grouped and color-coded tech queue buttons
@@ -13,6 +13,7 @@
 (function() {
     'use strict';
     /*UPDATES:
+    12/30/2026: Switch buttons now also attach into the new RCM bar, so RCM responses are one switch away (v3.58).
     12/29/2026: Signature loading now retries until the initials and winter notices are verified in the signature box, and Review waits for that check instead of running on a fixed timer (v3.57).
     12/09/2026: In-transit replies rewritten (v3.56): the In-Transit and App + In-Transit replies now use the new transit-time, delay-report, callback and performance-dispute guidance, and the Trip Completion timestamp steps are removed.
     12/08/2026: Removed the Insurance, Contracts, Assets, and Suspended reply buttons; those cases are now covered by the matching Transfer buttons (v3.55).
@@ -1366,7 +1367,8 @@ Thanks for continuing to haul with Relay!`,
     let hiddenBarLabel = '';
     const OTHER_BARS = [
         { id: 'tm-main-bar', label: 'Support' },
-        { id: 'tm-auctions-bar', label: 'Auctions' }
+        { id: 'tm-auctions-bar', label: 'Auctions' },
+        { id: 'tm-rcm-bar', label: 'RCM' }
     ];
     function hideOtherBars() {
         OTHER_BARS.forEach(function(other) {
