@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RCM Support Team
 // @namespace    http://tampermonkey.net/
-// @version      1.3
+// @version      1.4
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/RCM-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/RCM-Team.user.js
 // @description  Automatically inserts responses for Relay Short-Term Contract (RCM) issues
@@ -10,6 +10,7 @@
 // @grant        none
 // ==/UserScript==
     /*UPDATES:
+    12/31/2026: v1.4 adds a MISSING INFO group with [MISSING: Block ID], [MISSING: Contract ID] and [MISSING: Block Date] buttons that insert the marker at the cursor in the reply without changing status or dropdowns.
     12/31/2026: v1.3 adds a skip option to the Block Outside of Contract fill-in prompts; skipped fields insert as [MISSING: field] so the gap is obvious in the reply.
     12/30/2026: v1.2 fixes the @match line (a trailing comment kept the script from running on case pages).
     12/30/2026: v1.1 adds the Block Schedule response (Contracts / Adjustment, Resolved) and replaces the Access After Suspension response.
@@ -160,6 +161,17 @@ buttonGroups: [
             { id: 'caseUnderReview', text: "Case Under Review" },
             { id: 'techIssues', text: "Tech Issues" },
             { id: 'outOfScope', text: "Out of Scope" }
+        ]
+    },
+    {
+        name: "MISSING INFO",
+        backgroundColor: '#b91c1c',
+        hoverColor: '#991b1b',
+        labelColor: '#b91c1c',
+        buttons: [
+            { id: 'insertMissingBlockId', text: "[MISSING: Block ID]" },
+            { id: 'insertMissingContractId', text: "[MISSING: Contract ID]" },
+            { id: 'insertMissingBlockDate', text: "[MISSING: Block Date]" }
         ]
     }
 ],
@@ -1036,6 +1048,27 @@ async function xferRunTransfer(dest) {
         }
         return text;
     }
+    // MISSING INFO buttons: drop the marker into the reply at the cursor so
+    // the gap is obvious and still needs the information. No status,
+    // dropdown, or Review change.
+    function insertMissingMarker(marker) {
+        const textArea = document.querySelector('textarea');
+        if (!textArea) {
+            console.warn('Missing-info marker: reply textarea not found, nothing inserted.');
+            return;
+        }
+        const start = (typeof textArea.selectionStart === 'number') ? textArea.selectionStart : textArea.value.length;
+        const end = (typeof textArea.selectionEnd === 'number') ? textArea.selectionEnd : textArea.value.length;
+        textArea.value = textArea.value.slice(0, start) + marker + textArea.value.slice(end);
+        const cursor = start + marker.length;
+        textArea.focus();
+        try { textArea.setSelectionRange(cursor, cursor); } catch (e) { /* selection not supported */ }
+        textArea.dispatchEvent(new Event('input', { bubbles: true }));
+        textArea.style.height = "1px";
+        setTimeout(function(){
+            textArea.style.height = textArea.scrollHeight + "px";
+        }, 800);
+    }
 const createButton = ({ id, text, backgroundColor, hoverColor }) => {
     const button = document.createElement('button');
     button.className = 'tm-response-btn';
@@ -1066,6 +1099,10 @@ const createButton = ({ id, text, backgroundColor, hoverColor }) => {
     });
 
 button.addEventListener('click', () => {
+    if (id.indexOf('insertMissing') === 0) {
+        insertMissingMarker(text);
+        return;
+    }
     var responseText = responses[id];
     if (id === 'blockOutsideContract') {
         responseText = fillBlockOutsideContract(responseText);
