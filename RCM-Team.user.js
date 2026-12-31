@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RCM Support Team
 // @namespace    http://tampermonkey.net/
-// @version      1.2
+// @version      1.3
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/RCM-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/RCM-Team.user.js
 // @description  Automatically inserts responses for Relay Short-Term Contract (RCM) issues
@@ -10,6 +10,7 @@
 // @grant        none
 // ==/UserScript==
     /*UPDATES:
+    12/31/2026: v1.3 adds a skip option to the Block Outside of Contract fill-in prompts; skipped fields insert as [MISSING: field] so the gap is obvious in the reply.
     12/30/2026: v1.2 fixes the @match line (a trailing comment kept the script from running on case pages).
     12/30/2026: v1.1 adds the Block Schedule response (Contracts / Adjustment, Resolved) and replaces the Access After Suspension response.
     12/30/2026: First release (v1.0): RCM queue script with 14 contract responses and 11 transfer buttons, queue-gated to rcm-support, with switch buttons to and from the Support, Tech and Auctions bars.
@@ -1024,9 +1025,14 @@ async function xferRunTransfer(dest) {
     function fillBlockOutsideContract(text) {
         var fields = [['[Block ID]', 'Block ID'], ['[Contract ID]', 'Contract ID'], ['[block date]', 'block date']];
         for (var i = 0; i < fields.length; i++) {
-            var value = window.prompt('Block Outside of Contract: enter the ' + fields[i][1] + ':', '');
-            if (value === null || value.trim() === '') { return null; }
-            text = text.split(fields[i][0]).join(value.trim());
+            var value = window.prompt('Block Outside of Contract: enter the ' + fields[i][1] + '.\nLeave blank or type SKIP if the information is not available; the reply will show [MISSING: ' + fields[i][1] + '] in its place. Cancel stops the whole reply.', '');
+            if (value === null) { return null; }
+            var trimmed = value.trim();
+            if (trimmed === '' || trimmed.toUpperCase() === 'SKIP') {
+                text = text.split(fields[i][0]).join('[MISSING: ' + fields[i][1] + ']');
+            } else {
+                text = text.split(fields[i][0]).join(trimmed);
+            }
         }
         return text;
     }
