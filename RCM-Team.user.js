@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RCM Support Team
 // @namespace    http://tampermonkey.net/
-// @version      1.5
+// @version      1.6
 // @updateURL    https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/RCM-Team.user.js
 // @downloadURL  https://raw.githubusercontent.com/powersjohnt-dotcom/relay-tampermonkey/main/RCM-Team.user.js
 // @description  Automatically inserts responses for Relay Short-Term Contract (RCM) issues
@@ -10,6 +10,7 @@
 // @grant        none
 // ==/UserScript==
     /*UPDATES:
+    12/31/2026: v1.6 updates the Driver Assignment response (adds the driver availability conflict warning section) and the Missing Blocks response (adds the unused capacity payment section).
     12/31/2026: v1.5 moves the [MISSING: ...] buttons into the Block Outside of Contract pop-up itself (custom dialog with Use value, [MISSING: field], and Cancel reply buttons) and removes the MISSING INFO group from the bar.
     12/31/2026: v1.4 adds a MISSING INFO group with [MISSING: Block ID], [MISSING: Contract ID] and [MISSING: Block Date] buttons that insert the marker at the cursor in the reply without changing status or dropdowns.
     12/31/2026: v1.3 adds a skip option to the Block Outside of Contract fill-in prompts; skipped fields insert as [MISSING: field] so the gap is obvious in the reply.
@@ -224,8 +225,15 @@ Conflict Notifications
 Relay sends in-portal messages on Mondays and Thursdays that list contracts with driver availability conflicts. Alerts also show on your Contracts page.`,
         driverAssignment: `Dear Valued Carrier,
 
-Thank you for reaching out about the dates on your contract's driver assignment page.
-Your contract dates have not changed. Your contract becomes active on the start date shown in the contract details.
+Thank you for reaching out about the dates on your contract's driver assignment page and the driver availability conflict warning.
+
+About the conflict warning
+
+If your company has received a notification or sees the "potential driver availability conflict" warning on the driver assignment page, please note that it is a warning only. It doesn't remove your company's driver from the contract or prevent the assignment, so your company's driver can still be assigned.
+
+About your contract dates
+
+Your contract dates have not changed.
 
 Why the driver assignment page shows different weeks
 
@@ -277,6 +285,10 @@ We are unable to confirm specific start times (day, evening, or night) at bookin
 Tour details
 
 Tour details become available 12 hours before the block starts. In some cases they may change or be assigned after the block start, with a minimum 2-hour lead time.
+
+Missing blocks and unused capacity payment
+
+Our Payments team reviews payment disputes, invoice adjustments, rate differences, and trip closeouts. Your company can review its invoices under Payments > Invoice in Relay. If the unused capacity payment does not appear, please open a case in the Relay Support Center under the Payment topic with your SCAC, Contract ID, Block IDs received, and a description of the missing block. Please allow 24 to 48 hours for review.
 
 Recommendations
 
